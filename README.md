@@ -67,16 +67,20 @@ A DSH plugin + skill that turns chat into Tripo 3D models and delivers editable 
 
 3. **在 profile 的 `cordis.patch.yml` 中挂载 Host 插件行**：
 
-   在 `~/.dsh/profiles/desktop/cordis.patch.yml` 追加（把路径改成本机仓库的实际绝对路径；Windows 用正斜杠）：
+   在 `~/.dsh/profiles/desktop/cordis.patch.yml` 追加：
 
    ```yaml
    # dsh-tripo3d Host 插件行
    - insert:
        - id: dsh-tripo3d-host-v5
-         name: "C:/path/to/dsh-tripo3d/lib/host-v5.js"
+         name: dsh-tripo3d/host
    ```
 
-   说明：bundle 自带的 `cordis.patch.yml` 只插入一个 inert 根包行，用于让 DSH 扫描 `lib/client.js`；Host 部分（状态、内置浏览器、系统提示、`tripo3d_*` 工具）由上面这一行加载。这是本机验证过的加载方式。
+   `dsh-tripo3d/host` 来自本包 `package.json` 的 `"./host": "./lib/host-v5.js"` 子路径导出。不要写成 `file:///.../lib/host-v5.js`、`C:/.../lib/host-v5.js` 或其他文件绝对路径：DSH 0.2.0-rc.2 会把这类文件和 bundle 的裸包名根行都解析到同一个包，启动时抛出 `resolves from multiple active Loader sources` 并拒绝启动。
+
+   bundle 自带的 `cordis.patch.yml` 只插入一个 inert 根包行，用于让 DSH 扫描 `lib/client.js`；Host 部分（状态、内置浏览器、系统提示、`tripo3d_*` 工具）由上面这一行子路径行加载。不要同时保留第二条 dsh-tripo3d host 行。
+
+   **从 v1.0.0 升级**：把已有 host 行的 `name` 从 file URL / 绝对路径改成 `dsh-tripo3d/host`，并确认没有其他 dsh-tripo3d host 行；重启 DSH 即可。
 
 4. **安装 skill**：
 
@@ -101,7 +105,7 @@ A DSH plugin + skill that turns chat into Tripo 3D models and delivers editable 
 ```
 dsh-tripo3d/
 ├─ package.json
-├─ cordis.patch.yml          # bundle：只插入 inert 根包行，用于 client 扫描
+├─ cordis.patch.yml          # bundle：inert 根包行；Host 行在 profile 里用 dsh-tripo3d/host
 ├─ lib/
 │  ├─ root.js                # 包根行（inert）
 │  ├─ host-v5.js             # Host：状态/路由/浏览器/系统提示/工具（.com/event）
@@ -161,7 +165,8 @@ blender --background --factory-startup `
 - 开关为 ON 时 Host 会打开 `https://studio.tripo3d.com/event`。`.com` 站点的登录窗是微信扫码弹窗（第一屏无 input），检测文案已按 `欢迎使用 Tripo` / `微信登录` 适配。
 - 在 `https://studio.tripo3d.com/workspace/generate` 实测：笔图标切文字模式、textarea `描述你想生成的模型...`、`T-姿势`、默认 `高精度模型`；视觉价格为 H3.5 预览版 65（原价 135 删除线）/ H3.1 50 / H3.0 35 / H2.5 35；智能网格 P2.0 100（`Trial x2` 时当前价 0）；已登录时模型私密性默认为 `仅分享`。
 - `tripo_to_blend.py` 已在 Blender 5.2.0 LTS 上用示例 GLB 与一次 H3.1 角色高模完整验证：1,998,128 三角面、1,036,041 顶点、4096×4096 单张贴图、重新打开验证通过。
-- 已知限制：本仓库只在 Windows 上的 DSH Desktop 实测过；Plugin 的 Host 行使用绝对文件路径，移动仓库后需要同步修改 profile 的 `cordis.patch.yml`。未登录时自动点击「注册/登录」的路径已按 `.com` 文案实现，但验证账号一直保持登录，该自动点击路径建议首次安装时人工确认一次。
+- **v1.0.1 修复（2026-12-18）**：DSH 0.2.0-rc.2 上，bundle 的裸包名根行与 profile 里指向 `lib/host-v5.js` 的文件路径行会把 `dsh-tripo3d` 解析到同一个包两次，启动约 30–90 秒后崩溃，日志报 `resolves from multiple active Loader sources`。修复：`package.json` 增加 `"./host": "./lib/host-v5.js"` 导出，profile 的 Host 行改用子路径说明符 `dsh-tripo3d/host`；子路径行被 client-module 扫描跳过，不再产生第二个包源。修复后监控 3 分钟无新崩溃日志，DSH 进程保持存活。
+- 已知限制：本仓库只在 Windows 上的 DSH Desktop 实测过。未登录时自动点击「注册/登录」的路径已按 `.com` 文案实现，但验证账号一直保持登录，该自动点击路径建议首次安装时人工确认一次。
 - 价格与页面结构以 `studio.tripo3d.com` 当前页面为准；skill 会要求 Agent 每次点击「生成模型 N」前重新核对当前档位与积分。
 
 ## 许可与第三方素材

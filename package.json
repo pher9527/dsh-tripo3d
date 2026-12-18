@@ -1,12 +1,13 @@
 {
   "name": "dsh-tripo3d",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tripo 3D 建模模式：对话界面左上角开关、自动打开内置浏览器登录 Tripo 3D、省积分的 AI 建模提示词工作流，以及 Blender 工程文件交付。",
   "type": "module",
   "main": "lib/root.js",
   "exports": {
     ".": "./lib/root.js",
     "./client": "./lib/client.js",
+    "./host": "./lib/host-v5.js",
     "./package.json": "./package.json"
   },
   "files": [

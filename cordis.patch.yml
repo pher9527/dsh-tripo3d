@@ -2,9 +2,13 @@
 #
 # The Host's client-module scan needs a loader row whose specifier resolves to
 # this package root so it can read `dsh.client` and serve lib/client.js.
-# The actual Host capability is mounted by the `dsh-tripo3d-host` row in the
-# desktop profile's cordis.patch.yml (file URL to ./lib/host-v5.js), keeping this
-# bundle layer free of a duplicate host instance.
+# The actual Host capability is mounted by the `dsh-tripo3d-host-v5` row in the
+# desktop profile's cordis.patch.yml using the subpath specifier
+# `dsh-tripo3d/host` (package.json exports "./host" -> ./lib/host-v5.js).
+#
+# Do NOT use a file URL or an absolute path to lib/host-v5.js for that row:
+# on DSH 0.2.0-rc.2 it resolves to the same package root as this bare row and
+# trips "resolves from multiple active Loader sources", aborting startup.
 - insert:
     - id: dsh-tripo3d
       name: dsh-tripo3d

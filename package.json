@@ -1,0 +1,53 @@
+{
+  "name": "dsh-tripo3d",
+  "version": "1.0.0",
+  "description": "Tripo 3D 建模模式：对话界面左上角开关、自动打开内置浏览器登录 Tripo 3D、省积分的 AI 建模提示词工作流，以及 Blender 工程文件交付。",
+  "type": "module",
+  "main": "lib/root.js",
+  "exports": {
+    ".": "./lib/root.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "docs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "tripo",
+    "tripo3d",
+    "blender",
+    "ai-modeling"
+  ],
+  "license": "MIT",
+  "author": "pher9527",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pher9527/dsh-tripo3d.git"
+  },
+  "homepage": "https://github.com/pher9527/dsh-tripo3d#readme",
+  "bugs": {
+    "url": "https://github.com/pher9527/dsh-tripo3d/issues"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  }
+}

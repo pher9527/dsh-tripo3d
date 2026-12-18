@@ -1,0 +1,10 @@
+# dsh-tripo3d bundle patch: inert package-root row.
+#
+# The Host's client-module scan needs a loader row whose specifier resolves to
+# this package root so it can read `dsh.client` and serve lib/client.js.
+# The actual Host capability is mounted by the `dsh-tripo3d-host` row in the
+# desktop profile's cordis.patch.yml (file URL to ./lib/host-v5.js), keeping this
+# bundle layer free of a duplicate host instance.
+- insert:
+    - id: dsh-tripo3d
+      name: dsh-tripo3d
